@@ -6,12 +6,20 @@ from ..utils import filter_tag, get_og_site_name, get_tag_text
 
 class TwitterExtractor(Extractor):
     """
-    Twitter/X 推文提取器
+    Twitter/X 推文提取器（基于服务端渲染的 DOM）
+
+    注意：X 现在对多数抓取请求返回的是客户端渲染外壳（RSC 流式数据塞在 <script> 里），
+    DOM 中根本没有 article[data-testid="tweet"]。此时 can_handle() 必须返回 False 主动让位，
+    否则会「命中但提取失败」，把真正的问题（拿不到可解析的 DOM）掩盖成模糊报错。
+    长文（Article）由 readers/x_article.py 走 API 解决。
     """
 
     @override
     def can_handle(self) -> bool:
-        return get_og_site_name(self.soup) == "X (formerly Twitter)"
+        # 必要条件：页面里确实存在可用的推文 DOM，否则本 extractor 无法工作
+        return get_og_site_name(self.soup) == "X (formerly Twitter)" and bool(
+            self.soup.find("article", attrs={"data-testid": "tweet"})
+        )
 
     @override
     def get_attrs_to_clean(self) -> list[TagPredicate]:

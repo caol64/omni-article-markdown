@@ -55,4 +55,7 @@
 |SkillHub|[link](https://skillhub.cn/skills/indiv-caol64/wenyan)||
 |Uber 博客|[link](https://www.uber.com/us/en/blog/translations-at-scale/)||
 |Apiiro 博客|[link](https://apiiro.com/blog/coding-agents-leaking-secrets-github-dont-ask-again)||
+|X 长文（Article）|[link](https://x.com/spwfeijen/status/2125583716764340637)||
+|ModelScope 模型页|[link](https://modelscope.cn/models/baidu/Unlimited-SVG)||
+|ModelScope 文档|[link](https://modelscope.cn/docs/model-service/API-Inference/intro)||
 |~~Freedium~~|[link](https://freedium.cfd/https://medium.com/@devlink/ai-killed-my-coding-brain-but-im-rebuilding-it-8de7e1618bca)|已失效|

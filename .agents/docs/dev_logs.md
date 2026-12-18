@@ -21,6 +21,60 @@
 
 ---
 
+## [LOG-20261218-001] 站点迁域名后 extractor 会「匹配不中」而不是报错
+- **现象**：GitHub Blog 改版后输出只剩 703 字节（推荐卡片），`GithubBlogExtractor` 未命中，回落到 `DefaultExtractor`。
+- **根因**：站点 301 跳到 `blog.github.com`，canonical 随之改变，而 `can_handle()` 只匹配 `https://github.blog/`；旧正文容器 `section.post__content` 也已换成 `div.markdown-body`，正文标题还包了一层 `a.heading-link`。
+- **做法**：站点匹配优先用 `og:site_name`（如 `The GitHub Blog`）+ 正文容器存在性，同时兼容新旧域名；容器用列表按「新 → 旧」回退；标题后缀用 `removesuffix` 去掉；标题内锚点链接在 `pre_handle_soup()` 里 `unwrap()`。
+- **验证**：新老两种模板各造一个最小 HTML 验证 `can_handle()`/提取结果；真实页面检查标题、正文、噪音。
+
+## [LOG-20261126-003] `can_handle()` 只认元数据不认正文结构，会掩盖"提取失败"
+- **现象**：X 推文 `TwitterExtractor.can_handle()` 返回 True，`extract()` 却返回 `None`；
+  工厂"命中"了它，导致真正原因（页面无可用 DOM）被掩盖成模糊报错。
+- **根因**：`can_handle()` 只判断 `og:site_name == "X (formerly Twitter)"`，没检查**正文结构是否存在**。
+  X 现在返回的是客户端渲染外壳，`og:site_name` 照样有，但 `article[data-testid="tweet"]` 数量为 0。
+- **做法**：`can_handle()` 除了站点特征，**还要确认正文容器存在**（如 `and bool(soup.find("article", attrs={"data-testid": "tweet"}))`）。
+  这样拿不到正文结构时主动让位，交给后续 extractor 或明确的报错，而不是"命中后静默失败"。
+- **验证**：对目标页打印 `ExtractorFactory.create(soup)` 的实际类名 + `extract()` 返回值，两者都要符合预期。
+
+## [LOG-20261126-004] 正文里的字面量 `<Transition>` 会被转义成 `&lt;Transition&gt;`
+- **现象**：X 推文输出里出现 `&lt;Transition&gt;`、`&lt;style scoped&gt;`，这些是正文真实的技术术语（Vue 组件名）。
+- **根因**：`parser.py::_process_children()` 对所有文本节点无条件 `.replace("<", "&lt;")`，
+  而源 DOM 里 `<span style="white-space: pre-wrap">` 内的 `<Transition>` 本就是**字面文本**，被二次转义。
+- **做法**：**尚未修复**。若要修，应只在文本节点确实含裸 `<`/`>`（非 HTML 标签）时转义，
+  或在 POST_HANDLERS 里对"明显是代码/组件名"的模式做还原。改动需先评估对现有公式/代码块的影响。
+- **验证**：修复后 `&lt;Transition&gt;` 应输出为 `<Transition>`，且不破坏 `test_parser.py` 已有的转义用例。
+
+---
+
+## [LOG-20261126-005] `wait_for_selector` 只保证容器存在，SPA 内容可能还没渲染完
+- **现象**：ModelScope 模型页偶发缺代码块——`div.markdown-body` 已存在，但 `<pre>` 只有复制按钮、正文为空（文本少 ~6.7KB）。
+- **根因**：容器先出现，代码块/正文随后才由前端异步填充；`wait_for_selector` 返回时内容尚未稳定。
+- **做法**：对分批渲染的站点，`wait_for_selector` 后再轮询 `document.body.innerText.length`，连续 3 次不变（间隔 150ms，上限 5s）才取 `page.content()`；在 `BrowserReader.STABLE_CONTENT_HOSTS` 登记主机前缀。
+- **验证**：连续多次运行，正文文本 / 代码块长度应完全一致。
+
+## [LOG-20261126-006] `Tag.children` 是生成器，`not element.children` 永远为假
+- **现象**：叶子块级元素（`<img>`/`<hr>`）在 `<div>` 里会与前后内容黏成一行，如 `![](logo.png)---[![GitHub]…`。
+- **根因**：`_process_element()` 的 LB 包裹条件写成 `not element.children`，而 `Tag.children` 是生成器对象、恒为真，导致"无子节点也要包 LB"的分支永远走不到；`is_pure_block_children()` 又因无子节点返回 True，于是两边都不包。
+- **做法**：改用 `not element.contents`（列表），让独立 `img`/`hr` 也得到 LB；对 `p`/`figure` 等已有块容器无影响。
+- **验证**：`<div><div><img/></div><hr/><div><a><img/></a></div></div>` 应各自成段；`pytest` 64 passed，多站点回归只多出图片/分隔线前后的空行。
+
+---
+
+## [LOG-20261126-001] X(Twitter) 对抓取直接返回 403 空响应，浏览器与 stealth 均无效
+- **现象**：`x.com/<user>/status/<id>` 报 `wait_for_selector article[data-testid="tweet"] 超时`。
+- **根因**：主文档直接 **HTTP 403 且响应体为空**（`pg.content()` 仅 39 字节），`document.body.innerText` 长度为 0。A/B 测过 stealth / 无 stealth / 换 UA / 去自定义 header，**全部为 0**——是 IP/数据中心级封禁，与选择器、等待策略无关。
+- **更正（2026-11-26 实测）**：**`requests` 走 HtmlReader 是 200**（229~352KB），只有 **Playwright 是 403**。X 给无浏览器指纹的请求返回客户端渲染外壳（RSC 数据塞在 `<script data-tsr-stream-part>`），DOM 里没有 `article[data-testid="tweet"]`。
+- **做法**：**别调 playwright 参数**。判定方法：`page.on("response")` 打印主文档状态码，403 就直接放弃浏览器方案。X 长文（Article）改走 fxtwitter 公开 API：`https://api.fxtwitter.com/i/status/<id>` → `tweet.article.content`（Draft.js blocks）自行转 HTML。vxtwitter 同域返回 403，不可用。
+- **验证**：`tweet.article` 非空即长文；普通推文该字段缺失。
+
+## [LOG-20261126-002] 插件按文件名顺序加载，"更早"的 reader 会抢占 URL
+- **现象**：新增 `readers/x_article.py` 后完全未生效，仍在跑 `ScrollableBrowserReader` 的超时逻辑。
+- **根因**：`load_plugins()` 用 `pkgutil.iter_modules()`，**按模块名字母序**加载，`scrollable_browser` < `x_article`，首个 `can_handle()` 命中即返回。
+- **做法**：不要靠文件名排序取胜。让**宽泛的那个 reader 主动让位**——在它的 `can_handle()` 里加排除条件（如 `and not is_x_article_url(url)`）；或用专用标记收窄 extractor 的 `can_handle()`（如 `<body data-omni-source="x-article">`），避免抢占其他站点。
+- **验证**：`ReaderFactory.create(url).__class__.__name__` 打印实际选中的类。
+
+---
+
 ## [LOG-20261124-006] 公式：HTML 实体会残留进 `$…$`，命令尾空格令 Obsidian 渲染异常
 - **现象**：`\(B &lt; B^*\)` → `$B &lt; B^*$`；`\(\sim \)125` → `$\sim $125`。
 - **根因**：`_process_children()` 对所有文本节点转义 `<`→`&lt;`，而 MathJax 的 `\(…\)` 内容正是文本节点，转义后从未还原；源站 LaTeX 命令后确实带空格。

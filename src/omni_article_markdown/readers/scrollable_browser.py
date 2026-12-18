@@ -2,12 +2,18 @@ from typing import override
 
 from ..launch_playwright import create_stealth_page
 from .browser import BrowserReader
+from .x_article import is_x_article_url
 
 
 class ScrollableBrowserReader(BrowserReader):
     TARGET_HOSTS = {
         "https://x.com": 'article[data-testid="tweet"]',
     }
+
+    @override
+    def can_handle(self) -> bool:
+        # X 长文（Article）走 XArticleReader 的 API 方案；此处只保留普通推文
+        return super().can_handle() and not is_x_article_url(self.url_or_path)
 
     @override
     def read(self) -> str:
