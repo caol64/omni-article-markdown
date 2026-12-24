@@ -21,6 +21,12 @@
 
 ---
 
+## [LOG-20261224-001] Cloudflare 拦截的站点可走 RSS feed 拿全文；`<content:encoded>` 的本地名是 `encoded`
+- **现象**：Medium 文章页（含 `<author>.medium.com`）用 requests 和 Playwright 都被 Cloudflare 拦（403 / “Just a moment...”），`mdcli` 甚至把拦截页当正文输出。
+- **根因**：WAF 只放行 feed 端点；`<author>.medium.com/feed`、`medium.com/feed/@user`、`medium.com/feed/<publication>` 的 `<item>` 里有 `<content:encoded>` 全文 HTML。
+- **做法**：新增 `readers/medium.py` 按 URL 推导 feed，用文章 id（12 位十六进制后缀）匹配 item，把内容包进带 `og:site_name=Medium` 的 HTML 复用 `MediumExtractor`；feed 未命中时回退原页面并明确报错。ElementTree 取正文用 `{http://purl.org/rss/1.0/modules/content/}encoded`（不是 `content`）。
+- **验证**：`mdcli <medium-url>` 输出完整正文，不再出现 Cloudflare 拦截页；作者页 URL 与出版物 URL 均正常。
+
 ## [LOG-20261218-001] 站点迁域名后 extractor 会「匹配不中」而不是报错
 - **现象**：GitHub Blog 改版后输出只剩 703 字节（推荐卡片），`GithubBlogExtractor` 未命中，回落到 `DefaultExtractor`。
 - **根因**：站点 301 跳到 `blog.github.com`，canonical 随之改变，而 `can_handle()` 只匹配 `https://github.blog/`；旧正文容器 `section.post__content` 也已换成 `div.markdown-body`，正文标题还包了一层 `a.heading-link`。

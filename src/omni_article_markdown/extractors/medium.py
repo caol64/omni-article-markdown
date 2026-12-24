@@ -18,6 +18,8 @@ class MediumExtractor(Extractor):
         return super().get_attrs_to_clean() + [
             lambda el: "data-testid" in el.attrs,
             lambda el: "class" in el.attrs and "speechify-ignore" in el.attrs["class"],
+            # RSS 全文末尾的统计像素（<img src="https://medium.com/_/stat?...">）
+            lambda el: el.name == "img" and str(el.get("src", "")).startswith("https://medium.com/_/stat"),
         ]
 
     @override
