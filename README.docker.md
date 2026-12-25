@@ -51,6 +51,33 @@ docker run --rm caol64/omnimd https://example.com/article --truncate
 docker run --rm caol64/omnimd https://example.com/article --truncate 1500
 ```
 
+## Use as MCP Server
+
+> MCP Server and [Agent Skill](skills/omni-article-markdown/SKILL.md) expose the same conversion capability — pick whichever your client supports. Both run locally and are free; no `fetch_api` or other paid web-reading API fees.
+
+The image includes MCP support. Start the stdio server with:
+
+```bash
+docker run -i --rm caol64/omnimd mcp
+```
+
+`-i` keeps stdin open for the MCP protocol; **do not add `-t`** (a TTY breaks the stdio stream).
+
+Example client configuration:
+
+```json
+{
+  "mcpServers": {
+    "omni-article-markdown": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "caol64/omnimd", "mcp"]
+    }
+  }
+}
+```
+
+To reuse site cookies/sessions, mount the config volume as described below and add `-v ~/.config/ommimd:/root/.config/ommimd` to the args.
+
 ## Persist Cookies / Sessions (Optional)
 
 Some sites (Zhihu, etc.) rely on cached cookies. The readers obtain them automatically

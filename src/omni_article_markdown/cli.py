@@ -19,6 +19,8 @@ Parse an article and print Markdown:
   mdcli <url>
 Parse and save to a specific directory:
   mdcli <url> -s /path/to/save
+Start an MCP server (stdio) for AI clients:
+  mdcli mcp
 
 
 Notes:
@@ -139,6 +141,29 @@ def read(url_or_path: str, no_verify_ssl: bool, prettify: bool):
     except Exception as e:
         stderr(f"Error: {str(e)}")
         sys.exit(1)
+
+
+@cli.command(name="mcp")
+@click.option(
+    "--no-verify-ssl", is_flag=True, default=False, help="Disable SSL certificate verification (not recommended)."
+)
+def mcp_command(no_verify_ssl: bool):
+    """
+    Run an MCP server (stdio transport) exposing article-to-Markdown tools.
+    """
+    try:
+        from .mcp_server import create_server
+    except ModuleNotFoundError as e:
+        if e.name == "mcp":
+            stderr(
+                "MCP support requires the optional dependency. Install with: "
+                "uv tool install 'omni-article-markdown[mcp]' "
+                "(or pipx install 'omni-article-markdown[mcp]')."
+            )
+            sys.exit(1)
+        raise
+
+    create_server(verify_ssl=not no_verify_ssl, reporter=stderr_reporter).run()
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 import base64
 import re
+import sys
 from collections.abc import Callable
 from urllib.parse import urljoin
 
@@ -383,7 +384,7 @@ class HtmlMarkdownParser:
                     language = detect_language(filename, code)
                     gists.append(f"```{language}\n{code}\n```")
                 return "\n\n".join(gists)
-            print(f"Fetch gist error: {response.status_code}")
+            print(f"Fetch gist error: {response.status_code}", file=sys.stderr)
         return ""
 
 

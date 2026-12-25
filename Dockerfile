@@ -13,7 +13,7 @@ COPY src/omni_article_markdown ./src/omni_article_markdown
 # 从本地源码安装（保证镜像与仓库一致）；
 # 显式安装固定版本的 playwright，使构建期下载的浏览器与运行期版本一致；
 # headless=True 运行时使用 chromium-headless-shell，无需完整 chromium
-RUN pip install --no-cache-dir . "playwright==1.57.0" && \
+RUN pip install --no-cache-dir ".[mcp]" "playwright==1.57.0" && \
     playwright install chromium-headless-shell --with-deps && \
     rm -rf /root/.cache/pip
 

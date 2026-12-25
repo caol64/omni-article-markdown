@@ -1,6 +1,6 @@
 [project]
 name = "omni-article-markdown"
-version = "0.2.6"
+version = "0.2.7"
 description = "Turn any web article into clean Markdown via CLI."
 authors = [{ name = "Lei", email = "caol64@gmail.com" }]
 readme = "README.md"
@@ -28,8 +28,11 @@ dependencies = [
     "pip",
 ]
 
+[project.optional-dependencies]
+mcp = ["mcp>=2,<3"]
+
 [dependency-groups]
-dev = ["pytest", "mypy", "ruff", "playwright==1.57.0"]
+dev = ["pytest", "mypy", "ruff", "playwright==1.57.0", "mcp[cli]>=2,<3", "types-click-default-group"]
 
 [project.scripts]
 mdcli = "omni_article_markdown.cli:cli"
