@@ -1,5 +1,5 @@
 <div align="center">
-    <img alt = "logo" src="https://raw.githubusercontent.com/caol64/md2image/main/data/logo-192.png" width="128" />
+    <img alt = "logo" src="https://raw.githubusercontent.com/caol64/omni-article-markdown/main/data/logo-192.png" width="128" />
 </div>
 
 # omni-article-markdown (omnimd)
