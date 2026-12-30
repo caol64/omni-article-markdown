@@ -112,6 +112,31 @@ def test_table_parsing(make_soup):
     assert "| Alice | 18 |" in md
 
 
+def test_table_with_td_header_and_empty_corner(make_soup):
+    html = """
+    <table><tbody>
+        <tr><td>&nbsp;</td><td>ArcGIS</td><td>QGIS</td></tr>
+        <tr><td>Format</td><td>A</td><td>B</td></tr>
+    </tbody></table>
+    """
+    _, md = HtmlMarkdownParser(Article("Table", "", "", make_soup(html))).parse()
+    rows = [line for line in md.splitlines() if line.startswith("|")]
+    assert rows[0] == "|  | ArcGIS | QGIS |"
+    assert rows[2:] == ["| Format | A | B |"]
+
+
+def test_table_with_column_and_row_headers(make_soup):
+    html = """
+    <table>
+        <thead><tr><td></td><th>Mon</th><th>Tue</th></tr></thead>
+        <tbody><tr><th scope="row">Morning</th><td>1</td><td>2</td></tr></tbody>
+    </table>
+    """
+    _, md = HtmlMarkdownParser(Article("Table", "", "", make_soup(html))).parse()
+    assert "|  | Mon | Tue |" in md
+    assert "| Morning | 1 | 2 |" in md
+
+
 def test_mathjax_equations(make_soup):
     html = "<math><semantics><annotation encoding='application/x-tex'>E=mc^2</annotation></semantics></math>"
     article = Article("Math", "", "", make_soup(html))

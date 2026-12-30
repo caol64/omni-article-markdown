@@ -299,20 +299,17 @@ class HtmlMarkdownParser:
     def _process_table(self, element: Tag, level: int) -> str:
         if element.find("pre"):
             return self._process_children(element, level)
-        # 获取所有行，包括 thead 和 tbody
-        rows = element.find_all("tr")
+        # 首行可能全是 td，正文也可能用 th 作行标题。按原顺序保留两种单元格。
+        rows = []
+        for tr in element.find_all("tr"):
+            if not isinstance(tr, Tag):
+                continue
+            cells = tr.find_all(["th", "td"], recursive=False)
+            if cells:
+                rows.append([cell.get_text(strip=True) for cell in cells])
         if not rows:
             return ""
-        # 解析表头（如果有）
-        headers = []
-        first_row = filter_tag(rows.pop(0))
-        if first_row and first_row.find("th"):
-            headers = [th.get_text(strip=True) for th in first_row.find_all("th")]
-        # 解析表身
-        body = [[td.get_text(strip=True) for td in row.find_all("td")] for row in rows if isinstance(row, Tag)]
-        # 处理缺失的表头
-        if not headers and body:
-            headers = body.pop(0)
+        headers, *body = rows
         # 统一列数
         col_count = max(len(headers), max((len(row) for row in body), default=0))
         headers += [""] * (col_count - len(headers))
