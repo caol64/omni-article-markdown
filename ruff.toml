@@ -4,8 +4,8 @@
 # Use 120 character line length to prevent splitting Reflex lambdas
 line-length = 120
 
-# Target Python 3.13+
-target-version = "py313"
+# Target Python 3.12+
+target-version = "py312"
 
 # Exclude generated and build directories
 extend-exclude = [
