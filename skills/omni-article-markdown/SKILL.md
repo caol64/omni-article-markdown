@@ -15,7 +15,7 @@ description: "将网页转换为干净的 Markdown。当用户要求把某篇文
 command -v mdcli || echo "NOT INSTALLED"
 ```
 
-未安装时，任选一种方式安装（需要 Python ≥ 3.13）：
+未安装时，任选一种方式安装（需要 Python ≥ 3.12）：
 
 ```bash
 # pipx（推荐）
