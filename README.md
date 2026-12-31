@@ -30,7 +30,7 @@
 - **数学公式支持**：部分页面的 KaTeX / LaTeX 公式可转换为 Markdown 数学语法
 - **动态渲染与反爬突破**：对需要 JS 渲染或有防爬策略的站点，内置浏览器方案获取完整页面
 - **灵活的输出方式**：支持输出到 `stdout` 或直接保存为 Markdown 文件
-- **Agent 扩展能力（MCP Server / Agent Skill）**：可与 Claude Code、Cursor、VS Code 等 AI 客户端集成；**纯本地运行、免费**，无需支付 `fetch_api` 等第三方抓取 API 的费用
+- **Agent 接入（MCP 服务 / 声明式 Skill / DSH 插件）**：可与 Claude Code、Cursor、VS Code、DeepSeek Harness（DSH）等 AI 客户端集成；**纯本地运行、免费**，无需支付 `fetch_api` 等官方或第三方抓取 API 的费用
 
 已适配网站详见 [网站兼容列表](docs/sites.md)。
 
@@ -99,13 +99,19 @@ mdcli https://example.com --truncate 1500
 mdcli https://raw.githubusercontent.com/caol64/omni-article-markdown/refs/heads/main/README.md
 ```
 
-## Agent 扩展能力（MCP Server / Agent Skill）
+## Agent 接入：MCP 服务 / 声明式 Skill / DSH 插件
 
-墨探提供两种接入 AI Agent 的方式：**MCP Server** 与 **Agent Skill**。两者底层使用同一套 Reader / Extractor / Parser 能力，**提供的功能完全相同，用户按自己的客户端支持情况选一种即可**，无需同时启用。
+墨探通过三种形态接入 AI Agent，共同构成 **Agent 适配层**：**MCP 服务**、**声明式 Skill** 与 **[DSH 插件](https://github.com/caol64/dsh-plugins/tree/main/dsh-omni-article-markdown)**。三者底层使用同一套 Reader / Extractor / Parser 能力、暴露的 `md_article` 工具功能完全相同，**用户按自己的客户端支持情况选一种即可**，无需同时启用。
+
+| 形态 | 适合的客户端 | 入口 |
+| --- | --- | --- |
+| MCP 服务 | 支持 MCP 的客户端（Claude Code、Cursor、VS Code 等） | `mdcli mcp`，见 [MCP Server 接入指南](docs/mcp.md) |
+| 声明式 Skill | 支持 Agent Skill 的客户端（Claude Code、Codex 等） | [skills/omni-article-markdown/SKILL.md](skills/omni-article-markdown/SKILL.md) |
+| DSH 插件 | DeepSeek Harness（DSH） | [@yz-tech/dsh-omni-article-markdown](https://github.com/caol64/dsh-plugins/tree/main/dsh-omni-article-markdown) |
 
 > **纯本地运行、免费**——网页抓取、正文提取和 Markdown 转换全部在本机完成，无需调用或支付 `fetch_api` 之类的第三方网页读取 API 费用。
 
-### 方式一：MCP Server
+### 方式一：MCP 服务
 
 适合支持 MCP 的客户端（Claude Code、Claude Desktop、Cursor、VS Code 等）。MCP 支持是可选依赖：
 
@@ -124,11 +130,23 @@ npx @modelcontextprotocol/inspector uv run mdcli mcp
 
 客户端配置（Claude Code、Cursor、VS Code、Claude Desktop）与 Docker 用法见 [MCP Server 接入指南](docs/mcp.md)。
 
-### 方式二：Agent Skill
+### 方式二：声明式 Agent Skill
 
 适合支持 Agent Skill 的客户端（Claude Code、Codex 等）。将 [skills/omni-article-markdown/SKILL.md](skills/omni-article-markdown/SKILL.md) 安装到客户端后，Agent 会通过 `mdcli` 命令调用同一套转换能力；无需安装 MCP 依赖。
 
-> MCP Server 与 Agent Skill 二选一即可；想调试 MCP 的 tool 暴露内容，用上面的 Inspector 命令。
+### 方式三：DSH 插件
+
+适合 DeepSeek Harness（DSH）用户。插件直接调用本机 `mdcli`，不启动常驻 MCP 进程，提供唯一工具 `md_article`（支持 `url_or_path` 与 `truncate_tokens`）。安装说明与配置项详见插件仓库：[caol64/dsh-plugins · dsh-omni-article-markdown](https://github.com/caol64/dsh-plugins/tree/main/dsh-omni-article-markdown)。
+
+```sh
+# 先从 npm 安装 DSH 插件（要求 DSH 0.3.x / 0.4.x，Node.js >= 22.19）
+dsh plugin --profile web add "@yz-tech/dsh-omni-article-markdown"
+
+# 插件不附带 mdcli，需单独安装
+uv tool install omni-article-markdown
+```
+
+> 三种接入方式任选其一即可。
 
 ## 架构说明
 

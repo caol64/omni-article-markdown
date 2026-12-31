@@ -2,10 +2,6 @@
 
 墨探（`omni-article-markdown`）可以作为 **MCP Server** 运行，以 stdio 传输向 AI 客户端提供把网页或本地 HTML 文件转换成 Markdown 的工具。
 
-> **与 Agent Skill 的关系**：墨探同时提供 [Agent Skill](../skills/omni-article-markdown/SKILL.md) 接入方式。
-> 两者底层使用同一套转换能力、**功能完全相同，任选一种即可**。无论选哪种方式，都是**纯本地运行、免费**，
-> 无需支付 `fetch_api` 等第三方网页读取 API 的费用。
-
 ## 安装
 
 MCP 支持是可选依赖（`mcp` extra），普通 CLI 使用不需要安装它：

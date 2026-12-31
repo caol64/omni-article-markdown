@@ -1,6 +1,6 @@
 ---
 name: "omni-article-markdown"
-description: "将网页转换为干净的 Markdown。当用户要求把某篇文章/网页转成 Markdown、提取正文、抓取指定 URL 的文章内容，或提到 mdcli / 墨探 时使用。"
+description: "从单个网页（URL）或本地 HTML 文件提取文本内容，剔除导航元素与冗余模板内容。当用户要求抓取指定 URL 的文章内容、把某篇文章/网页转成 Markdown、提取正文，或提到 mdcli / 墨探 时使用。"
 ---
 
 # 墨探 (omni-article-markdown)：网页文章转 Markdown
