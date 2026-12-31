@@ -6,6 +6,19 @@ from ..extractor import Extractor, TagPredicate
 from ..utils import filter_tag, get_attr_text, get_og_site_name
 
 
+def _needs_xlink_namespace(svg: Tag) -> bool:
+    pending = [svg]
+    while pending:
+        tag = pending.pop()
+        if tag.has_attr("xmlns:xlink"):
+            # 已声明的命名空间在整个子树中有效。
+            continue
+        if any(name.startswith("xlink:") for name in tag.attrs):
+            return True
+        pending.extend(child for child in tag.children if isinstance(child, Tag))
+    return False
+
+
 class WechatGZHExtractor(Extractor):
     """
     微信公众号
@@ -48,6 +61,13 @@ class WechatGZHExtractor(Extractor):
                 heading.decompose()
 
         for tag in self.soup.find_all("svg"):
-            span_tag = filter_tag(tag)
-            if span_tag:
-                span_tag["data-id"] = "omnimd"
+            svg = filter_tag(tag)
+            if not svg:
+                continue
+            svg["data-id"] = "omnimd"
+            if svg.find_parent("svg") is not None:
+                continue
+            # 内联 SVG 导出为独立图片后，浏览器会按 XML 解析。
+            svg.attrs.setdefault("xmlns", "http://www.w3.org/2000/svg")
+            if _needs_xlink_namespace(svg):
+                svg["xmlns:xlink"] = "http://www.w3.org/1999/xlink"
