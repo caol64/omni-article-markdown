@@ -1,6 +1,7 @@
 from bs4.element import Tag
 
 from omni_article_markdown.extractor import Article, DefaultExtractor
+from omni_article_markdown.extractors.wechat_gzh import WechatGZHExtractor
 
 # ---- mock utils ----
 
@@ -59,6 +60,26 @@ def test_cleaning_tags_and_attrs(make_soup):
     assert "Hidden" not in text
     assert "Invisible" not in text
     assert "color:red" not in text
+
+
+def test_wechat_skips_placeholder_headings_but_keeps_text_and_images(make_soup):
+    html = make_html("""
+        <div class="rich_media_content">
+            <h3><span>&#xfeff;<br></span></h3>
+            <h2><br></h2>
+            <h2><br><strong><span></span></strong></h2>
+            <h4>&nbsp;&#x200b;</h4>
+            <h2><strong>小标题</strong></h2>
+            <h3><img data-src="figure.png"></h3>
+            <h4><svg><path d="M0 0 L1 1"></path></svg></h4>
+        </div>
+    """)
+    article = WechatGZHExtractor(make_soup(html)).extract()
+    assert article is not None
+    assert isinstance(article.body, Tag)
+    assert [heading.get_text() for heading in article.body.select("h2, h3, h4")] == ["小标题"]
+    assert article.body.find("img") is not None
+    assert article.body.find("svg") is not None
 
 
 def test_extract_metadata(make_soup):
