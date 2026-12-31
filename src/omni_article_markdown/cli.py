@@ -22,6 +22,12 @@ Parse and save to a specific directory:
 Start an MCP server (stdio) for AI clients:
   mdcli mcp
 
+Upgrade with the original installer:
+
+\b
+pipx upgrade omni-article-markdown
+pip install -U omni-article-markdown
+uv tool upgrade omni-article-markdown
 
 Notes:
 

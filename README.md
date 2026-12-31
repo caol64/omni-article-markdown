@@ -47,12 +47,13 @@ pip install -U omni-article-markdown
 
 # uv
 uv tool install omni-article-markdown
-uv tool install omni-article-markdown --upgrade
+uv tool upgrade omni-article-markdown
 ```
 
-安装完成后即可使用：
+安装后可以查看当前版本和命令帮助：
 
 ```bash
+mdcli --version
 mdcli -h
 ```
 
