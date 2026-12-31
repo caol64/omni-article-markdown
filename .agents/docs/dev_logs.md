@@ -21,6 +21,12 @@
 
 ---
 
+## [LOG-20261230-001] 表格首行和行标题都可能混用 th 与 td
+- **现象**　首行只有 `td` 时，第二行成了表头。正文中的 `th` 行标题也会丢失。
+- **根因**　先弹出首行再查 `th`，会跳过只含 `td` 的首行。逐行筛选单一标签还会改变列顺序。
+- **做法**　逐行按文档顺序读取 `th` 和 `td`，保留空单元格，用首个有单元格的行生成 Markdown 表头。
+- **验证**　用 `uv run pytest tests/test_parser.py -k table` 核对普通表头、空白角格和行标题。
+
 ## [LOG-20261224-001] Cloudflare 拦截的站点可走 RSS feed 拿全文；`<content:encoded>` 的本地名是 `encoded`
 - **现象**：Medium 文章页（含 `<author>.medium.com`）用 requests 和 Playwright 都被 Cloudflare 拦（403 / “Just a moment...”），`mdcli` 甚至把拦截页当正文输出。
 - **根因**：WAF 只放行 feed 端点；`<author>.medium.com/feed`、`medium.com/feed/@user`、`medium.com/feed/<publication>` 的 `<item>` 里有 `<content:encoded>` 全文 HTML。
