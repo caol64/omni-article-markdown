@@ -52,11 +52,7 @@ def create_server(verify_ssl: bool = True, reporter: Reporter | None = _stderr_r
         "omni-article-markdown",
         title="墨探 (omni-article-markdown)",
         description="Convert web articles into clean Markdown.",
-        instructions=(
-            "Use md_article to convert a web page URL or a local HTML file into clean Markdown. "
-            "For long articles, pass truncate_tokens to limit the output. JavaScript-rendered sites "
-            "are handled automatically and may take a few seconds on first use."
-        ),
+        instructions=None,
         version=_version(),
     )
 

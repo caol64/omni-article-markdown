@@ -70,16 +70,14 @@ mdcli <url>
 
 ## 五、踩坑日志（长期记忆）
 
-`.agents/docs/dev_logs.md` 记录**已踩过并已修正**的真实坑，是团队共享的长期记忆。
+`.agents/docs/dev_logs.md` 按流水线分类，记录可复用教训、未解决问题和站点抓取限制。
 
-**开发前必做**：按关键词搜索它。例如改 `truncate.py` 前搜 `truncate`，
-加 `BrowserReader` 配置前搜 `浏览器`、`selector`，新增 extractor 报错前搜 `Failed to extract`。
+**开发前**：按关键词搜索，只读相关条目。例如搜 `truncate`、`BrowserReader`、
+`selector` 或 `Failed to extract`。
 
-**开发后必做**：若踩到**新的、可泛化**的坑（换一个站点/模块仍会复现），按文件内的模板追加一节：
-现象 → 根因 → 正确做法 → 验证方式 → 相关文件。
-
-**不要写入**：一次性事实（某站点今天的选择器）。任务流水也不必单独记录——本文件只收可复用的教训，
-历史任务见文末归档表。
+**开发后**：遇到新坑先合并到已有条目，否则在对应分类新增一条；格式为
+`关键词：问题/原因 → 做法；验证`，每条独立、精简且可搜索。未修复问题标明状态；
+站点抓取限制记录实测时间。不要记录一次性选择器、任务流水或重复信息。
 
 ## 六、Agent 工作流
 
@@ -89,4 +87,4 @@ mdcli <url>
 4. 探测：`uv run mdcli read <url>` 拿原始 HTML，确认正文是否在 SSR 里。
 5. 编码：优先新增/修改单个站点文件，不改共用层。
 6. 验证：`uv run mdcli <url>` 比对输出；再跑 `uv run ruff check .` 与 `uv run pytest`。
-7. 有新坑就回写 `.agents/docs/dev_logs.md`。
+7. 有新坑就按速查格式更新 `.agents/docs/dev_logs.md`。
