@@ -38,6 +38,15 @@ class WechatGZHExtractor(Extractor):
 
     @override
     def pre_handle_soup(self):
+        # 编辑器会用换行或零宽字符占位。纯媒体标题保留内容，避免生成空的 Markdown 标题。
+        for heading in self.soup.select("h1, h2, h3, h4, h5, h6"):
+            if heading.get_text().replace("\ufeff", "").replace("\u200b", "").strip():
+                continue
+            if heading.find(["img", "svg", "video", "audio"]):
+                heading.name = "div"
+            else:
+                heading.decompose()
+
         for tag in self.soup.find_all("svg"):
             span_tag = filter_tag(tag)
             if span_tag:
