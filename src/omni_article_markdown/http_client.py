@@ -1,4 +1,5 @@
 from functools import cache
+from ssl import SSLEOFError
 
 import requests
 import urllib3
@@ -39,3 +40,20 @@ def get_session(verify_ssl: bool = True) -> requests.Session:
         urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
     return session
+
+
+def get_html(session: requests.Session, url: str, headers: dict[str, str] | None = None) -> str:
+    try:
+        response = session.get(url, headers=headers)
+    except requests.exceptions.SSLError as exc:
+        # requests 和 urllib3 会包装底层异常。只对 TLS 连接意外中断的 GET 重试一次。
+        cause = exc.args[0] if exc.args else None
+        if isinstance(cause, urllib3.exceptions.MaxRetryError):
+            cause = cause.reason
+        if isinstance(cause, urllib3.exceptions.SSLError) and cause.args:
+            cause = cause.args[0]
+        if not isinstance(cause, SSLEOFError):
+            raise
+        response = session.get(url, headers=headers)
+    response.encoding = "utf-8"
+    return response.text
