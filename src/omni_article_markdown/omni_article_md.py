@@ -58,8 +58,10 @@ class OmniArticleMarkdown:
         save_path = save_path or self.DEFAULT_SAVE_PATH
         file_path = Path(save_path)
         if file_path.is_dir():
-            filename = f"{to_snake_case(self.parser_ctx.title)}.md"
-            file_path = file_path / filename
+            stem = to_snake_case(self.parser_ctx.title)
+            if not stem:
+                raise ValueError("Cannot derive a filename from the title. Specify a file path, e.g. -s article.md.")
+            file_path = file_path / f"{stem}.md"
         with file_path.open("w", encoding="utf-8") as f:
             f.write(markdown if markdown is not None else self.parser_ctx.markdown)
         return str(file_path.resolve())

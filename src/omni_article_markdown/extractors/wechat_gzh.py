@@ -3,7 +3,7 @@ from typing import override
 from bs4.element import Tag
 
 from ..extractor import Extractor, TagPredicate
-from ..utils import filter_tag, get_attr_text, get_og_site_name
+from ..utils import clean_text, filter_tag, get_attr_text, get_og_site_name, get_og_title, get_title
 
 
 def _needs_xlink_namespace(svg: Tag) -> bool:
@@ -37,6 +37,20 @@ class WechatGZHExtractor(Extractor):
     @override
     def article_container(self) -> tuple:
         return ("div", {"class": "rich_media_content"})
+
+    @override
+    def extract_title(self) -> str:
+        # 只在判断标题是否可见时忽略零宽字符，保留正常标题中的连接符。
+        title = get_og_title(self.soup)
+        if clean_text(title).strip():
+            return title
+        heading = self.soup.select_one("h1#activity-name, h1.rich_media_title")
+        if heading:
+            title = heading.get_text(strip=True)
+            if clean_text(title).strip():
+                return title
+        title = get_title(self.soup)
+        return title if clean_text(title).strip() else ""
 
     @override
     def extract_img(self, element: Tag) -> Tag:
