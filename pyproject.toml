@@ -23,10 +23,13 @@ classifiers = [
 dependencies = [
     "requests>=2.32.3",
     "beautifulsoup4>=4.13.4",
+    "certifi>=2026.10.18",
     "html5lib>=1.1",
     "click>=8.2.0",
     "click-default-group>=1.2.4",
-    "pip",
+    "pip>=26.2.0",
+    "soupsieve>=4.0.0",
+    "urllib3>=2.8.0",
 ]
 
 [project.optional-dependencies]
