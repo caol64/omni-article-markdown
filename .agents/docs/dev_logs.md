@@ -11,6 +11,7 @@
 - **Playwright / selector / class**：`[class="editor"]` 要求完整属性值相等，`class="editor heti"` 不匹配；用 `div.editor` 或 `[class~="editor"]`。
 - **Playwright / Accept-Language / 百家号**：浏览器上下文覆盖 `Accept-Language` 曾触发验证页；使用 `BROWSER_HEADERS`，排障先看页面标题和 body 高度，再检查上下文配置。
 - **WAF / 虎嗅**：requests 无正文时可检查浏览器是否能正常取得页面；曾需 `BrowserReader`，站点识别优先稳定元数据而非 URL 片段，验证首尾正文。
+- **TLS / SSLEOFError**：requests 的 `SSLError` 可能包装了 urllib3 的重试异常。按底层异常类型识别意外断开，HTML GET 最多重试一次。测试时模拟底层断开、证书错误和 HTTP 错误，检查请求次数和请求头。
 - **Medium / RSS / Cloudflare**：文章页曾被拦，作者或出版物 feed 可提供全文；按文章 ID 匹配 item，ElementTree 用 `{http://purl.org/rss/1.0/modules/content/}encoded` 取正文，未命中需明确回退或报错。
 
 ## Extractor：匹配与正文

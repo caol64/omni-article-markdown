@@ -1,5 +1,6 @@
 from typing import override
 
+from ..http_client import get_html
 from ..reader import Reader
 
 TARGET_HOSTS = [
@@ -11,9 +12,7 @@ class CurlReader(Reader):
     @override
     def read(self) -> str:
         headers = {"User-Agent": "curl/8.7.1"}
-        response = self.session.get(self.url_or_path, headers=headers)
-        response.encoding = "utf-8"
-        return response.text
+        return get_html(self.session, self.url_or_path, headers=headers)
 
     @override
     def can_handle(self) -> bool:

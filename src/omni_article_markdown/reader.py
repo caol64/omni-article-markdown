@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import override
 
-from .http_client import get_session
+from .http_client import get_html, get_session
 from .plugins import load_plugins
 from .reporter import Reporter
 
@@ -43,9 +43,7 @@ class ReaderFactory:
 class HtmlReader(Reader):
     @override
     def read(self) -> str:
-        response = self.session.get(self.url_or_path)
-        response.encoding = "utf-8"
-        return response.text
+        return get_html(self.session, self.url_or_path)
 
     @override
     def can_handle(self) -> bool:
