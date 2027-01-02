@@ -8,6 +8,7 @@
 - **HTTP 200 / 空容器**：页面不存在也可能返回 200 占位页；对照同域有效 URL，确认无正文时应明确报错，不要为消除错误而回退到无关内容。
 - **插件抢占 / ReaderFactory**：插件按模块名字母序加载，首个 `can_handle()` 命中即停；收窄宽泛 reader 或显式排除专用 URL，不依赖命名排序。用 `ReaderFactory.create(url)` 检查实际类。
 - **SPA / wait_for_selector**：容器出现不代表异步正文已填充；分批渲染的站点在 `BrowserReader.STABLE_CONTENT_HOSTS` 配置内容稳定等待，检查多次抓取的正文和代码块长度。
+- **Notion / 折叠块与复选框（2027-01-02）**　折叠区未加载完成时，`notion-unknown-block` 也有 `data-block-id`。等占位块消失后再读取子块，并将勾选状态同步到 `checked`。用 #7 示例核对 6 个待办、3 个折叠区列表项和 1 张图。
 - **Playwright / selector / class**：`[class="editor"]` 要求完整属性值相等，`class="editor heti"` 不匹配；用 `div.editor` 或 `[class~="editor"]`。
 - **Playwright / Accept-Language / 百家号**：浏览器上下文覆盖 `Accept-Language` 曾触发验证页；使用 `BROWSER_HEADERS`，排障先看页面标题和 body 高度，再检查上下文配置。
 - **WAF / 虎嗅**：requests 无正文时可检查浏览器是否能正常取得页面；曾需 `BrowserReader`，站点识别优先稳定元数据而非 URL 片段，验证首尾正文。
