@@ -6,6 +6,7 @@
 
 - **SSR / BrowserReader / Failed to extract**：先用 `mdcli read` 检查目标容器是否已有正文；SSR 有正文就用 `HtmlReader`，不要因 extractor 失败贸然换浏览器。
 - **HTTP 200 / 空容器**：页面不存在也可能返回 200 占位页；对照同域有效 URL，确认无正文时应明确报错，不要为消除错误而回退到无关内容。
+- **钉钉文档 / 虚拟滚动（2027-01-02）**　外页只有目录，正文位于 `#wiki-doc-iframe`。滚动时条目会卸载，代码编辑器也只保留部分行。按块 ID 去重，优先保留编辑器挂载前的 `pre`。用 #8 样本比对首尾段落和长代码块。
 - **插件抢占 / ReaderFactory**：插件按模块名字母序加载，首个 `can_handle()` 命中即停；收窄宽泛 reader 或显式排除专用 URL，不依赖命名排序。用 `ReaderFactory.create(url)` 检查实际类。
 - **SPA / wait_for_selector**：容器出现不代表异步正文已填充；分批渲染的站点在 `BrowserReader.STABLE_CONTENT_HOSTS` 配置内容稳定等待，检查多次抓取的正文和代码块长度。
 - **Playwright / selector / class**：`[class="editor"]` 要求完整属性值相等，`class="editor heti"` 不匹配；用 `div.editor` 或 `[class~="editor"]`。
