@@ -2,12 +2,20 @@
     <img alt = "logo" src="https://raw.githubusercontent.com/caol64/omni-article-markdown/main/data/logo-192.png" width="128" />
 </div>
 
+<p align="center">
+  <a href="./README.md">简体中文</a> · <a href="./README.en.md">English</a>
+</p>
+
 # omni-article-markdown (omnimd)
 
 **Convert web articles (blogs, news, docs) to clean Markdown — powered by Docker.**
 
 > This image bundles **omni-article-markdown** (`mdcli`) with its Chromium headless shell.
-> No local Python environment required.
+> No local Python environment required. Everything runs locally and is free.
+
+**Why Omni:** local tools like `curl` return noisy raw HTML, and cloud tools like `web_fetch`
+are metered. Omni crawls, extracts, and converts on your own machine — clean Markdown,
+free, ready for bulk scraping. See [README.en.md](./README.en.md) for the full story.
 
 ## Quick Start
 
@@ -53,7 +61,7 @@ docker run --rm caol64/omnimd https://example.com/article --truncate 1500
 
 ## Use as MCP Server
 
-> MCP Server and [Agent Skill](skills/omni-article-markdown/SKILL.md) expose the same conversion capability — pick whichever your client supports. Both run locally and are free; no `fetch_api` or other paid web-reading API fees.
+> MCP Server, [Agent Skill](skills/omni-article-markdown/SKILL.md), and the [DSH plugin](https://github.com/caol64/dsh-plugins/tree/main/dsh-omni-article-markdown) expose the same conversion capability — pick whichever your client supports. All run locally and are free; no `fetch_api` or other paid web-reading API fees.
 
 The image includes MCP support. Start the stdio server with:
 

@@ -102,4 +102,8 @@ mdcli https://finance.sina.com.cn/wm/2026-11-16/doc-iniyxynv2270218.shtml -s
 mdcli https://blog.cloudflare.com/dns-cache-memory-optimization-1111/
 ```
 
+## 7. 其他接入方式
+
+同一套能力还提供 MCP 服务（`mdcli mcp`）与 [DSH 插件](https://github.com/caol64/dsh-plugins/tree/main/dsh-omni-article-markdown)；三者同属墨探的 Agent 适配层，功能相同，按客户端支持情况任选其一。
+
 更多已适配站点见项目 README 的网站兼容列表。
